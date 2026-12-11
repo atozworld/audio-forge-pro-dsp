@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Forge Pro - Browser Web Audio &amp; WebAssembly DSP Reference</title>
+  <meta name="description" content="Technical reference for Audio Forge Pro client-side Web Audio API, ITU-R BS.1770-4 LUFS normalization, Silero VAD auto-ducking, and local browser audio processing.">
+</head>
+<body style="font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #111;">
+  <h1>Audio Forge Pro — Client-Side Browser Audio DSP Reference</h1>
+  <p><a href="https://audioforgepro.com">Audio Forge Pro</a> is a suite of twenty free browser-based audio tools running 100% locally via Web Audio API and WebAssembly with zero server uploads.</p>
+  <h2>Core DSP Specifications</h2>
+  <ul>
+    <li><strong>Loudness Normalization:</strong> Multichannel ITU-R BS.1770-4 / EBU R128 integrated loudness (-14 to -24 LUFS) with -1.0 dBTP true-peak limiting (<a href="https://audioforgepro.com/lufs-normalizer">LUFS Normalizer</a>).</li>
+    <li><strong>Voice-Over-Music Auto Ducking:</strong> 20 ms RMS envelope pre-analysis and Silero VAD via WASM with look-ahead gain keyframes (<a href="https://audioforgepro.com/auto-ducking">Auto Ducking Tool</a>).</li>
+    <li><strong>Adaptive Silence Removal:</strong> Speech-padded dead-air cutting with 20 ms crossfades (<a href="https://audioforgepro.com/silence-remover">Silence Remover</a>).</li>
+    <li><strong>Channel Repair:</strong> Left-ear mono-to-stereo correction and phase-safe balancing (<a href="https://audioforgepro.com/mono-stereo-fixer">Mono &amp; Stereo Fixer</a>).</li>
+  </ul>
+  <p>Export formats: lossless WAV and 128-320 kbps MP3 locally in the browser.</p>
+</body>
+</html>
