@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUFS Loudness Cheat Sheet &amp; Tap Tempo Widget | Audio Forge Pro</title>
+  <meta name="description" content="Free embeddable ITU-R BS.1770-4 LUFS loudness targets cheat sheet (YouTube, Spotify, Apple Podcasts, TikTok, ACX, EBU R128) and Tap Tempo BPM widget." />
+  <style>
+    :root { --bg: #0b0f17; --card: #121826; --border: #232d42; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent-soft: rgba(56,189,248,0.14); --green: #34d399; --pill-bg: #1e293b; }
+    @media (prefers-color-scheme: light) { :root { --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #0f172a; --muted: #475569; --accent: #0284c7; --accent-soft: rgba(2,132,199,0.1); --green: #059669; --pill-bg: #f1f5f9; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.45; }
+    .widget { max-width: 780px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .title-wrap h1 { font-size: 16px; font-weight: 700; }
+    .title-wrap p { font-size: 12px; color: var(--muted); }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn { background: var(--pill-bg); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .panel { padding: 14px 16px; display: none; }
+    .panel.active { display: block; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .search-input { flex: 1 1 180px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+    .cat-select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 600; font-size: 12px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+    .note { font-size: 12px; color: var(--muted); }
+    .tap-box { text-align: center; padding: 20px 12px; border: 1px dashed var(--border); border-radius: 12px; background: var(--bg); }
+    .bpm-readout { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; color: var(--accent); }
+    .bpm-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .tap-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .tap-btn { background: var(--accent); color: #0b0f17; border: none; border-radius: 10px; padding: 12px 28px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .reset-btn { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .embed-section { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg); font-size: 12px; }
+    .embed-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .embed-top a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .embed-top a:hover { text-decoration: underline; }
+    .copy-btn { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .embed-code { display: none; margin-top: 10px; }
+    .embed-code.open { display: block; }
+    .embed-code textarea { width: 100%; height: 82px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; resize: vertical; }
+    .copied-msg { color: var(--green); font-weight: 600; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="header">
+      <div class="title-wrap">
+        <h1>LUFS Loudness Cheat Sheet &amp; Tap Tempo</h1>
+        <p>ITU-R BS.1770-4 streaming, podcast &amp; broadcast targets (2026)</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="lufs" type="button">LUFS Targets</button>
+        <button class="tab-btn" data-tab="bpm" type="button">Tap Tempo BPM</button>
+      </div>
+    </div>
+    <div id="panel-lufs" class="panel active">
+      <div class="controls">
+        <input id="search" class="search-input" type="search" placeholder="Search platform (YouTube, Spotify, Podcast, ACX...)" aria-label="Search platforms" />
+        <select id="cat" class="cat-select" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="video">Video</option>
+          <option value="streaming">Music Streaming</option>
+          <option value="social">Social / Short Form</option>
+          <option value="podcast">Podcast</option>
+          <option value="broadcast">Broadcast</option>
+          <option value="audiobook">Audiobook</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Platform</th><th>Target</th><th>True Peak</th><th>Behavior</th></tr></thead>
+          <tbody id="lufs-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="panel-bpm" class="panel">
+      <div class="tap-box">
+        <div id="bpm-val" class="bpm-readout">-- BPM</div>
+        <div id="bpm-sub" class="bpm-sub">Tap the button or press Spacebar 4+ times</div>
+        <div class="tap-actions">
+          <button id="tap-btn" class="tap-btn" type="button">TAP TEMPO</button>
+          <button id="reset-bpm" class="reset-btn" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="embed-section">
+      <div class="embed-top">
+        <span>
+          Free browser tools:
+          <a href="https://audioforgepro.com/lufs-normalizer" target="_blank" rel="noopener">LUFS Normalizer</a> ·
+          <a href="https://audioforgepro.com/key-bpm-finder" target="_blank" rel="noopener">Key &amp; BPM Finder</a>
+          by <a href="https://audioforgepro.com" target="_blank" rel="noopener">Audio Forge Pro</a>
+        </span>
+        <div><button id="toggle-embed" class="copy-btn" type="button">&lt;/&gt; Embed Widget</button></div>
+      </div>
+      <div id="embed-box" class="embed-code">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span>Paste this HTML on your blog or podcast site:</span>
+          <span><button id="copy-embed" class="copy-btn" type="button">Copy HTML</button><span id="copied-msg" class="copied-msg" style="display:none;">Copied!</span></span>
+        </div>
+        <textarea id="embed-snippet" readonly></textarea>
+      </div>
+    </div>
+  </div>
+  <script>
+    const TARGETS = [
+      { name: "YouTube", cat: "video", lufs: "-14 LUFS", peak: "-1.0 dBTP", note: "Turns louder uploads down; never boosts quiet audio." },
+      { name: "YouTube Music", cat: "streaming", lufs: "-14 LUFS", peak: "-1.0 dBTP", note: "Per-track -14 LUFS normalization." },
+      { name: "Spotify", cat: "streaming", lufs: "-14 LUFS", peak: "-1.0 dBTP", note: "Loud -11 / Normal -14 / Quiet -19 LUFS modes." },
+      { name: "Apple Music", cat: "streaming", lufs: "-16 LUFS", peak: "-1.0 dBTP", note: "Sound Check targets ~-16 LUFS." },
+      { name: "Amazon Music", cat: "streaming", lufs: "-14 LUFS", peak: "-2.0 dBTP", note: "Strictest streaming true-peak ceiling (-2 dBTP)." },
+      { name: "Tidal", cat: "streaming", lufs: "-14 LUFS", peak: "-1.0 dBTP", note: "Album-level -14 LUFS normalization." },
+      { name: "Deezer", cat: "streaming", lufs: "-15 LUFS", peak: "-1.0 dBTP", note: "Normalizes around -15 LUFS." },
+      { name: "SoundCloud", cat: "streaming", lufs: "-14 LUFS", peak: "-1.0 dBTP", note: "-14 LUFS safe master." },
+      { name: "TikTok", cat: "social", lufs: "-14 LUFS", peak: "-1.0 dBTP", note: "Very loud audio gets compressed on upload." },
+      { name: "Instagram Reels", cat: "social", lufs: "-14 LUFS", peak: "-1.0 dBTP", note: "Loud audio is turned down (~-14 LUFS)." },
+      { name: "Facebook", cat: "social", lufs: "-16 LUFS", peak: "-1.0 dBTP", note: "-16 LUFS safe master (never boosted)." },
+      { name: "Podcast (AES / Apple)", cat: "podcast", lufs: "-16 / -19 LUFS", peak: "-1.0 dBTP", note: "-16 LUFS stereo, -19 LUFS mono (AES standard)." },
+      { name: "EBU R128 (EU Broadcast)", cat: "broadcast", lufs: "-23 LUFS (±0.5)", peak: "-1.0 dBTP", note: "European broadcast standard." },
+      { name: "ATSC A/85 (US Broadcast)", cat: "broadcast", lufs: "-24 LKFS", peak: "-2.0 dBTP", note: "US CALM Act broadcast target." },
+      { name: "Netflix", cat: "broadcast", lufs: "-27 LKFS (±2)", peak: "-2.0 dBTP", note: "Dialog-gated loudness target." },
+      { name: "ACX / Audible", cat: "audiobook", lufs: "-20 LUFS (~RMS)", peak: "-3.0 dBTP", note: "-23 to -18 dBFS RMS, max -3 dBFS peak." }
+    ];
+    const rowsEl = document.getElementById("lufs-rows"), searchEl = document.getElementById("search"), catEl = document.getElementById("cat");
+    function renderTable() {
+      const q = searchEl.value.trim().toLowerCase(), c = catEl.value;
+      const filtered = TARGETS.filter(t => (c === "all" || t.cat === c) && (!q || t.name.toLowerCase().includes(q) || t.note.toLowerCase().includes(q)));
+      rowsEl.innerHTML = filtered.map(t => `<tr><td><strong>${t.name}</strong></td><td><span class="badge">${t.lufs}</span></td><td>${t.peak}</td><td class="note">${t.note}</td></tr>`).join("") || `<tr><td colspan="4" class="note">No matching platform found.</td></tr>`;
+    }
+    searchEl.addEventListener("input", renderTable); catEl.addEventListener("change", renderTable); renderTable();
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active"); document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    }));
+    let taps = []; const bpmVal = document.getElementById("bpm-val"), bpmSub = document.getElementById("bpm-sub");
+    function registerTap() {
+      const now = performance.now(); if (taps.length && now - taps[taps.length - 1] > 2500) taps = [];
+      taps.push(now); if (taps.length > 12) taps.shift();
+      if (taps.length < 2) { bpmVal.textContent = "Tap..."; bpmSub.textContent = "Keep tapping at a steady beat"; return; }
+      const intervals = []; for (let i = 1; i < taps.length; i++) intervals.push(taps[i] - taps[i - 1]);
+      const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+      bpmVal.textContent = Math.round(60000 / avgMs) + " BPM"; bpmSub.textContent = `${Math.round(avgMs)} ms/beat · ${taps.length} taps`;
+    }
+    document.getElementById("tap-btn").addEventListener("click", registerTap);
+    document.getElementById("reset-bpm").addEventListener("click", () => { taps = []; bpmVal.textContent = "-- BPM"; bpmSub.textContent = "Tap the button or press Spacebar 4+ times"; });
+    document.addEventListener("keydown", (e) => { if (e.code === "Space" && document.getElementById("panel-bpm").classList.contains("active")) { e.preventDefault(); registerTap(); } });
+    const snippet = `<iframe src="https://atozworld.github.io/audio-forge-pro-dsp/lufs-cheat-sheet.html" width="100%" height="520" style="border:1px solid #232d42;border-radius:12px;" loading="lazy" title="LUFS Loudness Cheat Sheet &amp; Tap Tempo"></iframe>\n<p style="font-size:12px;">Interactive <a href="https://audioforgepro.com/lufs-normalizer">LUFS Loudness Cheat Sheet</a> by <a href="https://audioforgepro.com">Audio Forge Pro</a>.</p>`;
+    document.getElementById("embed-snippet").value = snippet;
+    document.getElementById("toggle-embed").addEventListener("click", () => document.getElementById("embed-box").classList.toggle("open"));
+    document.getElementById("copy-embed").addEventListener("click", async () => { try { await navigator.clipboard.writeText(snippet); const m = document.getElementById("copied-msg"); m.style.display = "inline"; setTimeout(() => { m.style.display = "none"; }, 2000); } catch {} });
+  </script>
+</body>
+</html>
